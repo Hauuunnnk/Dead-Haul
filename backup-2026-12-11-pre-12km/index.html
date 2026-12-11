@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#05080a" />
+    <title>DEADHAUL — Last Road to Haven City</title>
+    <script>
+      // 若直接打开的是 Vite 模板（未经过构建/未启动 dev server），root 不会挂载任何内容。
+      setTimeout(function () {
+        var root = document.getElementById('root');
+        if (root && root.childElementCount === 0) {
+          root.outerHTML =
+            '<div style="max-width:620px;margin:8vh auto;padding:24px 26px;border:1px solid rgba(150,200,230,.35);' +
+            'border-radius:10px;background:rgba(8,16,24,.94);color:#dfeaf2;font:15px/1.7 system-ui,-apple-system,Segoe UI,sans-serif">' +
+            '<div style="font:700 13px ui-monospace,monospace;letter-spacing:.4em;color:#8fc3e1;margin-bottom:10px">NO SIGNAL</div>' +
+            '<h1 style="margin:0 0 10px;font-size:22px">你打开了开发模板，而不是游戏文件</h1>' +
+            '<p style="margin:0 0 8px">这个 <code>index.html</code> 需要 Vite 才能运行。请改用下面任一方式：</p>' +
+            '<ol style="margin:0 0 12px;padding-left:20px">' +
+            '<li><b>直接玩：</b>打开构建产物 <code>dist/index.html</code>（双击即可，离线可玩）。</li>' +
+            '<li><b>从源码运行：</b>先 <code>npm install</code>，再 <code>npm run dev</code>，然后访问 <code>http://localhost:5173</code>。</li>' +
+            '<li><b>生成 dist：</b><code>npm install && npm run build</code>。</li>' +
+            '</ol>' +
+            '<p style="margin:0;color:#9fb4cc;font-size:13.5px">需要 Node.js 20.19+ 或 22.12+。npm 卡住可先执行 ' +
+            '<code>npm config set registry https://registry.npmmirror.com</code>。详细说明见项目里的 README.md。</p></div>';
+        }
+      }, 2500);
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
