@@ -35,6 +35,7 @@ export function rvDoor(g: Game) {
 
 export function noise(g: Game, x: number, y: number, r: number) {
   r *= 1 - g.weather.cur.rain * 0.25;
+  if (r >= 300) g.addNoise(Math.pow(r / 750, 2) * 0.08);
   for (const z of g.zombies) {
     if (z.dead) continue;
     if ((z.state === 'idle' || z.state === 'wander') && Math.hypot(z.x - x, z.y - y) < r) {
@@ -904,6 +905,7 @@ export function updateFires(g: Game, dt: number) {
     }
     const a = Math.min(1, f.life / (f.max * 0.4));
     if (f.kind === 'fire') {
+      g.addNoise(dt * 0.05 * Math.min(1.6, f.r / 60));
       if (rnd() < dt * f.r * 0.5 * a) {
         const ang = rnd() * TAU,
           rr = Math.sqrt(rnd()) * f.r;
@@ -1021,6 +1023,7 @@ function fireGun(g: Game, w: ReturnType<Game['weapon']>) {
   p.recoil = w.kind === 'flame' ? 1 : 3 + w.shake * 8;
   if (w.kind === 'flame') {
     g.fx.flash(mx, my, 110, 0.08, '#ff9a3c');
+    g.addNoise(0.012);
     if ((g.shotN++ & 3) === 0) audio.shot('flame');
     g.shake(0.04);
   } else {

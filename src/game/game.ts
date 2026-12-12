@@ -140,6 +140,7 @@ export class Game {
   deadT = 0;
   dirT = 1;
   hordeT = 90;
+  noiseLv = 0; // hidden noise meter — loud sounds & firelight pull the next horde closer
   saveT = 12;
   saveSoonT = -1;
   hudT = 0;
@@ -275,6 +276,7 @@ export class Game {
     this.deadT = 0;
     this.dirT = 1;
     this.hordeT = 220;
+    this.noiseLv = 0;
     this.paintCharges = 0;
     this.tutorial = {};
     this.hint = '';
@@ -659,6 +661,7 @@ export class Game {
   }
 
   simulate(dt: number) {
+    this.noiseLv = Math.max(0, this.noiseLv - dt * 0.09);
     this.updateClock(dt);
     this.comboT = Math.max(0, this.comboT - dt);
     if (this.comboT <= 0) this.combo = 0;
@@ -787,7 +790,8 @@ export class Game {
 
   director(dt: number) {
     this.dirT -= dt;
-    this.hordeT -= dt;
+    // the louder things get, the faster the next horde finds you
+    this.hordeT -= dt * (1 + this.noiseLv * 4);
     if (this.dirT > 0) return;
     this.dirT = 2.2;
     const f = this.focus();
@@ -814,6 +818,12 @@ export class Game {
         this.glitch = 0.5;
       }
     }
+  }
+
+  /** raise the hidden noise meter — gunfire, blasts and firelight make the next horde arrive sooner */
+  addNoise(amount: number) {
+    if (this.attract || this.state !== 'playing') return;
+    this.noiseLv = Math.min(1, this.noiseLv + amount);
   }
 
   spawnRing(chase: boolean, d0: number, d1: number): Zombie | null {
@@ -1296,12 +1306,16 @@ export class Game {
       best = { text: 'Enter RV', kind: 'rv' };
       bd = dd;
     }
+    const inBuilding = this.world.buildingAt(p.x, p.y);
     for (const c of this.world.containersNear(p.x, p.y, 90)) {
       if (c.looted || c.kind === 'trunk' && false) continue;
+      // no reaching through walls: a container inside a building is only reachable from that same building
+      const cBuilding = this.world.buildingAt(c.x, c.y);
+      if (cBuilding && cBuilding !== inBuilding) continue;
       const cx = clamp(p.x, c.x - c.w / 2, c.x + c.w / 2),
         cy = clamp(p.y, c.y - c.h / 2, c.y + c.h / 2);
       const d = Math.hypot(cx - p.x, cy - p.y);
-      if (d < 26 && d < bd) {
+      if (d < 26 && d < bd && this.world.los(p.x, p.y, c.x, c.y)) {
         bd = d;
         best = { text: (c.locked ? 'Pick lock: ' : 'Search ') + CONTAINERS[c.kind].name, kind: 'cont', obj: c };
       }
@@ -1343,7 +1357,7 @@ export class Game {
     c.shake = Math.max(c.shake, 0.05);
     const act = this.input.consume('interact');
     if (s.phase === 'lock') {
-      s.lockPos += s.lockDir * dt * (1.15 + s.lockStage * 0.45);
+      s.lockPos += s.lockDir * dt * 1.15;
       if (s.lockPos >= 1) {
         s.lockPos = 1;
         s.lockDir = -1;
